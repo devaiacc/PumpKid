@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PumpKid - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            text-align: center;
+            font-size: 2rem;
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            margin: 0 15px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ff6b35;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .admin-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #ff6b35;
+            border-bottom: 2px solid rgba(255, 107, 53, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .current-character {
+            background: rgba(0, 245, 255, 0.1);
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .character-name {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #00f5ff;
+        }
+
+        .character-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 3px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .action-button {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            border: none;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+        }
+
+        .action-button.danger {
+            background: linear-gradient(135deg, #ff4757, #ff3838);
+        }
+
+        .action-button.danger:hover {
+            box-shadow: 0 10px 25px rgba(255, 71, 87, 0.3);
+        }
+
+        .action-button.success {
+            background: linear-gradient(135deg, #2ed573, #1dd1a1);
+        }
+
+        .action-button.success:hover {
+            box-shadow: 0 10px 25px rgba(46, 213, 115, 0.3);
+        }
+
+        .action-button:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .loading-content {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 107, 53, 0.3);
+            border-top: 3px solid #ff6b35;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .no-character {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+            padding: 40px 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ff6b35;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .character-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔧 Admin Panel</h1>
+        <div class="nav-links">
+            <a href="/">Live Stream</a>
+            <a href="/history.html">History</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="admin-section">
+            <h2 class="section-title">Current Character</h2>
+            <div id="characterSection">
+                <div class="loading-content">Loading character data...</div>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h2 class="section-title">Character Management</h2>
+            <div class="action-buttons">
+                <button class="action-button success" onclick="createRandomCharacter()">
+                    🎲 Create Random Character
+                </button>
+                <button class="action-button" onclick="ageCharacter()">
+                    ⏰ Age Character
+                </button>
+                <button class="action-button danger" onclick="resetCharacter()">
+                    🗑️ Reset Character
+                </button>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h2 class="section-title">Quick Actions</h2>
+            <div class="action-buttons">
+                <a href="/history.html" class="action-button">
+                    📚 View Full History
+                </a>
+                <button class="action-button" onclick="refreshData()">
+                    🔄 Refresh Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div id="loadingMessage">Processing...</div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let currentCharacter = null;
+
+        // Load character data
+        async function loadCharacterData() {
+            try {
+                const response = await fetch('/character');
+                const data = await response.json();
+                
+                if (data.success && data.character) {
+                    currentCharacter = data.character;
+                    displayCharacter();
+                } else {
+                    displayNoCharacter();
+                }
+            } catch (error) {
+                console.error('Error loading character:', error);
+                document.getElementById('characterSection').innerHTML = 
+                    '<div class="no-character">Error loading character data.</div>';
+            }
+        }
+
+        function displayCharacter() {
+            const character = currentCharacter;
+            const html = `
+                <div class="current-character">
+                    <div class="character-name">${character.name}</div>
+                    <div class="character-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Age</div>
+                            <div class="detail-value">${character.age} years old</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Life Stage</div>
+                            <div class="detail-value">${character.currentLifeStage || 'Unknown'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Gender</div>
+                            <div class="detail-value">${character.gender}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Hair</div>
+                            <div class="detail-value">${character.hairColor}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Eyes</div>
+                            <div class="detail-value">${character.eyeColor}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Created</div>
+                            <div class="detail-value">${new Date(character.createdAt).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-number">${character.storyHistory ? character.storyHistory.length : 0}</div>
+                            <div class="stat-label">Stories</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number">${character.lifeEvents ? character.lifeEvents.length : 0}</div>
+                            <div class="stat-label">Life Events</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number">${character.maxAge}</div>
+                            <div class="stat-label">Max Age</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number">${character.ageInterval}</div>
+                            <div class="stat-label">Age Interval</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('characterSection').innerHTML = html;
+        }
+
+        function displayNoCharacter() {
+            const html = `
+                <div class="no-character">
+                    <h3>No Character Found</h3>
+                    <p>Create a new character to get started!</p>
+                </div>
+            `;
+            document.getElementById('characterSection').innerHTML = html;
+        }
+
+        function showLoading(message) {
+            document.getElementById('loadingMessage').textContent = message;
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        async function createRandomCharacter() {
+            if (!confirm('Are you sure you want to create a new random character? This will replace the current character.')) {
+                return;
+            }
+
+            showLoading('Creating random character...');
+            
+            try {
+                const response = await fetch('/character/create-random', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    // Loading will be handled by socket events
+                } else {
+                    hideLoading();
+                    alert('Failed to create character: ' + data.error);
+                }
+            } catch (error) {
+                hideLoading();
+                console.error('Error creating character:', error);
+                alert('Failed to create character. Please try again.');
+            }
+        }
+
+        async function ageCharacter() {
+            if (!currentCharacter) {
+                alert('No character found. Create a character first.');
+                return;
+            }
+
+            if (!confirm('Age the character and generate new content?')) {
+                return;
+            }
+
+            showLoading('Aging character and generating content...');
+            
+            try {
+                const response = await fetch('/character/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    // Loading will be handled by socket events
+                } else {
+                    hideLoading();
+                    alert('Failed to age character: ' + data.error);
+                }
+            } catch (error) {
+                hideLoading();
+                console.error('Error aging character:', error);
+                alert('Failed to age character. Please try again.');
+            }
+        }
+
+        async function resetCharacter() {
+            if (!currentCharacter) {
+                alert('No character found.');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to reset the character? This will delete all data permanently.')) {
+                return;
+            }
+
+            showLoading('Resetting character...');
+            
+            try {
+                const response = await fetch('/character/reset', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                hideLoading();
+                
+                if (data.success) {
+                    alert('Character reset successfully!');
+                    currentCharacter = null;
+                    displayNoCharacter();
+                } else {
+                    alert('Failed to reset character: ' + data.error);
+                }
+            } catch (error) {
+                hideLoading();
+                console.error('Error resetting character:', error);
+                alert('Failed to reset character. Please try again.');
+            }
+        }
+
+        function refreshData() {
+            showLoading('Refreshing data...');
+            loadCharacterData().finally(() => hideLoading());
+        }
+
+        // Socket events
+        socket.on('characterCreated', (result) => {
+            hideLoading();
+            currentCharacter = result.character;
+            displayCharacter();
+            console.log('Character created successfully:', result.character.name);
+        });
+
+        socket.on('characterUpdated', (result) => {
+            hideLoading();
+            currentCharacter = result.character;
+            displayCharacter();
+            console.log('Character aged successfully:', result.character.name, 'age', result.character.age);
+        });
+
+        socket.on('characterError', (data) => {
+            hideLoading();
+            alert('Error: ' + data.error);
+        });
+
+        // Initialize
+        loadCharacterData();
+    </script>
+</body>
+</html>
